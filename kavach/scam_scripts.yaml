@@ -1,0 +1,68 @@
+scripts:
+  digital_arrest:
+    name: Digital arrest
+    description: Impersonation of police or government officers to isolate and extort a victim.
+    stations:
+      hook:
+        keywords:
+          - illegal parcel
+          - suspicious package
+          - mobile number linked
+          - aadhaar linked
+        counter: Verify the claim independently using an official published number.
+      authority:
+        keywords:
+          - CBI
+          - cyber crime
+          - police department
+          - enforcement directorate
+          - supreme court warrant
+        counter: Real authorities do not conduct arrests or demand payments over a call.
+      isolation:
+        keywords:
+          - do not disconnect
+          - do not tell anyone
+          - stay on the call
+          - move to a private room
+          - digital arrest
+        counter: End the call and speak with a trusted person immediately.
+      urgency:
+        keywords:
+          - transfer immediately
+          - pay now
+          - within one hour
+          - account will be frozen
+          - arrest warrant
+        counter: Do not transfer money; pause and verify through official channels.
+
+  banking_otp:
+    name: Banking OTP theft
+    description: Attempts to obtain credentials, PINs, OTPs, or remote access.
+    stations:
+      hook:
+        keywords:
+          - KYC expired
+          - suspicious transaction
+          - card blocked
+        counter: Open the bank's official app or call the number printed on your card.
+      authority:
+        keywords:
+          - bank security team
+          - RBI officer
+          - fraud department
+        counter: Bank staff will never ask for an OTP, PIN, or password.
+      isolation:
+        keywords:
+          - install this app
+          - screen sharing
+          - remote access
+          - don't visit the branch
+        counter: Never install remote-access software at a caller's request.
+      urgency:
+        keywords:
+          - share the OTP
+          - tell me the PIN
+          - account blocked today
+          - verify immediately
+        counter: Stop the call and contact the bank independently.
+
