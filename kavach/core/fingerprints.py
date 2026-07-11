@@ -12,6 +12,16 @@ from .config import ROOT_DIR
 from .signal import Signal
 
 
+# plain-language manipulation label per station (used when a script doesn't
+# declare its own `tactic:` in scam_scripts.yaml)
+_DEFAULT_TACTIC = {
+    "hook": "Pretext / Bait",
+    "authority": "Authority Impersonation",
+    "isolation": "Isolation & Secrecy Pressure",
+    "urgency": "Manufactured Urgency",
+}
+
+
 def _normalize(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
 
@@ -31,6 +41,7 @@ def _rules(path: Path = ROOT_DIR / "scam_scripts.yaml") -> tuple[dict, ...]:
                     "station": station,
                     "keywords": tuple(details.get("keywords", [])),
                     "counter": details.get("counter", "End the call and verify independently."),
+                    "tactic": details.get("tactic", _DEFAULT_TACTIC.get(station, "Suspicious")),
                 }
             )
     return tuple(rules)
@@ -58,5 +69,6 @@ def match(transcript: str) -> Signal | None:
         name=rule["name"],
         counter=rule["counter"],
         source="transcript",
+        tactic=rule["tactic"],
     )
 

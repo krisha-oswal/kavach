@@ -63,6 +63,8 @@ class BrainClient(
                     "online" -> SignalSource.ONLINE
                     else -> SignalSource.TRANSCRIPT
                 },
+                tactic = signal.optString("tactic"),
+                explanation = signal.optString("explanation"),
             )
         } finally {
             connection.disconnect()

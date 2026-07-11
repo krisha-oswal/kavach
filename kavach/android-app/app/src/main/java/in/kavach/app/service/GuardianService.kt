@@ -223,11 +223,12 @@ class GuardianService : Service() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
         }
+        val why = if (signal.explanation.isNotBlank()) "\n\nWhy: ${signal.explanation}" else ""
         val notification = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle(title)
-            .setContentText(signal.counter)
-            .setStyle(NotificationCompat.BigTextStyle().bigText("${signal.quote}\n\n${signal.counter}"))
+            .setContentText(if (signal.explanation.isNotBlank()) signal.explanation else signal.counter)
+            .setStyle(NotificationCompat.BigTextStyle().bigText("${signal.quote}$why\n\n${signal.counter}"))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setAutoCancel(true)

@@ -4,6 +4,7 @@ scripts:
     description: Impersonation of police or government officers to isolate and extort a victim.
     stations:
       hook:
+        tactic: Pretext / Bait
         keywords:
           - illegal parcel
           - suspicious package
@@ -11,6 +12,7 @@ scripts:
           - aadhaar linked
         counter: Verify the claim independently using an official published number.
       authority:
+        tactic: Authority Impersonation
         keywords:
           - CBI
           - cyber crime
@@ -19,6 +21,7 @@ scripts:
           - supreme court warrant
         counter: Real authorities do not conduct arrests or demand payments over a call.
       isolation:
+        tactic: Isolation & Secrecy Pressure
         keywords:
           - do not disconnect
           - do not tell anyone
@@ -27,6 +30,7 @@ scripts:
           - digital arrest
         counter: End the call and speak with a trusted person immediately.
       urgency:
+        tactic: Fear Induction (Arrest)
         keywords:
           - transfer immediately
           - pay now
@@ -40,18 +44,21 @@ scripts:
     description: Attempts to obtain credentials, PINs, OTPs, or remote access.
     stations:
       hook:
+        tactic: Pretext / Bait
         keywords:
           - KYC expired
           - suspicious transaction
           - card blocked
         counter: Open the bank's official app or call the number printed on your card.
       authority:
+        tactic: Authority Impersonation
         keywords:
           - bank security team
           - RBI officer
           - fraud department
         counter: Bank staff will never ask for an OTP, PIN, or password.
       isolation:
+        tactic: Remote-Access Hijack
         keywords:
           - install this app
           - screen sharing
@@ -59,6 +66,7 @@ scripts:
           - don't visit the branch
         counter: Never install remote-access software at a caller's request.
       urgency:
+        tactic: Credential Theft (OTP)
         keywords:
           - share the OTP
           - tell me the PIN
@@ -66,3 +74,97 @@ scripts:
           - verify immediately
         counter: Stop the call and contact the bank independently.
 
+  courier_parcel:
+    name: Courier / drug parcel
+    description: Fake courier or customs agent claiming an illegal parcel to escalate into a digital arrest.
+    stations:
+      hook:
+        tactic: Pretext / Bait
+        keywords:
+          - parcel in your name
+          - fedex
+          - customs seized
+          - drugs found
+        counter: Couriers do not connect you to police. Hang up and call 1930.
+      authority:
+        tactic: Authority Impersonation
+        keywords:
+          - customs officer
+          - narcotics
+          - connect you to police
+        counter: A real courier will never transfer you to the police.
+      isolation:
+        tactic: Isolation & Secrecy Pressure
+        keywords:
+          - keep this confidential
+          - do not leave the call
+        counter: End the call and verify with the courier's official helpline.
+      urgency:
+        tactic: Payment / Credential Coercion
+        keywords:
+          - deposit for verification
+          - share bank details
+          - pay a fine
+        counter: Never pay a fine to a caller. Report on cybercrime.gov.in.
+
+  upi_receive_scam:
+    name: UPI 'receive money' trap
+    description: Marketplace or refund pretext that tricks the victim into approving a debit.
+    stations:
+      hook:
+        tactic: Pretext / Bait
+        keywords:
+          - interested in your product
+          - refund to your account
+          - i will send money
+        counter: Treat unexpected buyers and refunds with suspicion.
+      authority:
+        tactic: False Familiarity
+        keywords:
+          - i am in the army
+          - posted at the border
+          - trust me sir
+        counter: A stranger's story is not proof. Verify before you transact.
+      isolation:
+        tactic: Channel Switching
+        keywords:
+          - let us talk here
+          - not on the app chat
+        counter: Keep the conversation on the official platform.
+      urgency:
+        tactic: Payment-Reversal Trick
+        keywords:
+          - scan this qr to receive
+          - enter your upi pin
+          - approve the request
+        counter: You never enter a UPI PIN to RECEIVE money. That always debits you.
+
+  lottery_prize:
+    name: Lottery / KBC prize
+    description: A fake prize used to extract an upfront 'processing fee' or GST.
+    stations:
+      hook:
+        tactic: Pretext / Bait
+        keywords:
+          - you have won
+          - kbc lucky draw
+          - lottery prize
+        counter: You cannot win a lottery you never entered.
+      authority:
+        tactic: Authority Impersonation
+        keywords:
+          - kbc office
+          - rbi approved
+        counter: RBI and KBC do not call individuals about prizes.
+      isolation:
+        tactic: Isolation & Secrecy Pressure
+        keywords:
+          - do not tell relatives
+        counter: Talk to family before acting on any prize claim.
+      urgency:
+        tactic: Advance-Fee Fraud
+        keywords:
+          - pay processing fee
+          - pay gst to release
+          - claim before midnight
+        counter: A real prize never requires an upfront fee. Hang up.

@@ -17,6 +17,11 @@ class Signal:
     name: str
     counter: str
     source: str = "transcript"
+    # Enrichment (optional, backward-compatible): a plain-language read of the
+    # manipulation and a short tactic label. Empty by default so every existing
+    # construction and the Android JSON contract keep working unchanged.
+    explanation: str = ""
+    tactic: str = ""
 
     def __post_init__(self) -> None:
         if self.station not in STATIONS:

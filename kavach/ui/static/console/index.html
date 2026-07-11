@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kavach — call intelligence</title>
+<style>
+  :root{
+    --paper:#F6F7F9; --card:#FFFFFF; --line:#E7EAEE; --line2:#DDE1E6;
+    --ink:#171A20; --mut:#5B626E; --faint:#8A909B;
+    --teal:#147A6B; --teal-d:#0F5E52; --teal-tint:#E7F1EF;
+    --safe:#1E8E6A; --watch:#C4881A; --risk:#D46A1E; --hostile:#D6483F;
+    --safe-t:#E6F2EC; --watch-t:#F7EEDD; --risk-t:#FBEBDF; --hostile-t:#FBE7E5;
+    --shadow:0 1px 2px rgba(20,30,50,.04), 0 6px 20px rgba(20,30,50,.06);
+    --shadow-lg:0 2px 6px rgba(20,30,50,.06), 0 18px 48px rgba(20,30,50,.12);
+    --r:14px; --r-sm:10px;
+    --f-disp:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+    --f-ui:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+    --f-mono:"Cascadia Mono","Cascadia Code",ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--paper)}
+  body{font-family:var(--f-ui);color:var(--ink);background:var(--paper);line-height:1.5;
+    -webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+  .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+  h1,h2,h3,h4{font-family:var(--f-disp);font-weight:600;letter-spacing:-.01em}
+  button{font-family:var(--f-ui);cursor:pointer}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+  header{position:sticky;top:0;z-index:30;background:rgba(246,247,249,.86);
+    backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;padding:13px 26px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .glyph{width:30px;height:30px;flex:none}
+  .brand .name{font-family:var(--f-disp);font-size:20px;font-weight:600;letter-spacing:-.02em}
+  .brand .tag{color:var(--mut);font-size:13px;border-left:1px solid var(--line2);padding-left:12px;margin-left:2px}
+  .status{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);
+    border-radius:999px;padding:6px 13px 6px 11px;box-shadow:var(--shadow)}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:var(--safe);position:relative}
+  .status .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:var(--safe);
+    opacity:.35;animation:pulse 2s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(.6);opacity:.5}100%{transform:scale(1.8);opacity:0}}
+  .status .txt{font-size:12.5px;font-weight:600}
+  .status .sub{font-family:var(--f-mono);font-size:11px;color:var(--faint)}
+
+  main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:22px 26px 120px;
+    display:grid;grid-template-columns:1.55fr 1fr;gap:18px;align-items:start}
+  @media(max-width:900px){main{grid-template-columns:1fr;padding-bottom:150px}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+  .card > h3{font-size:12px;letter-spacing:.02em;color:var(--mut);font-weight:600;font-family:var(--f-mono);
+    text-transform:uppercase;padding:15px 18px 0}
+
+  .call{display:flex;flex-direction:column;min-height:60vh}
+  .callhead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 14px;border-bottom:1px solid var(--line)}
+  .callhead .who{display:flex;align-items:center;gap:11px}
+  .callhead .av{width:38px;height:38px;border-radius:50%;background:var(--paper);border:1px solid var(--line2);
+    display:grid;place-items:center;color:var(--faint)}
+  .callhead .who b{font-size:15px;font-weight:600}
+  .callhead .who span{display:block;font-size:12px;color:var(--faint)}
+  .callhead .dur{font-family:var(--f-mono);font-size:13px;color:var(--mut)}
+
+  .banner{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .banner.on{max-height:130px}
+  .banner .inner{margin:14px 18px 0;padding:12px 14px;border-radius:var(--r-sm);background:var(--hostile-t);
+    border:1px solid #F0C9C4;display:flex;gap:11px;align-items:flex-start}
+  .banner .inner .k{color:var(--hostile);font-weight:700;font-size:13px;white-space:nowrap}
+  .banner .inner p{font-size:13.5px;color:#7a2f28}
+
+  .trust{padding:18px}
+  .trust .row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+  .trust .lbl{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .trust .val{display:flex;align-items:baseline;gap:9px}
+  .trust .num{font-family:var(--f-disp);font-size:30px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;transition:color .5s}
+  .trust .band{font-family:var(--f-mono);font-size:11px;font-weight:600;letter-spacing:.08em;padding:3px 9px;border-radius:6px;transition:.5s}
+  .track{position:relative;height:8px;border-radius:6px;background:linear-gradient(90deg,var(--hostile-t),var(--watch-t) 40%,var(--safe-t))}
+  .track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;width:100%;transition:width .6s cubic-bezier(.4,0,.2,1),background .5s}
+  .track .thumb{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--safe);
+    transform:translate(-50%,-50%);left:100%;box-shadow:0 2px 6px rgba(20,30,50,.18);transition:left .6s cubic-bezier(.4,0,.2,1),border-color .5s}
+
+  .transcript{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:11px;max-height:44vh}
+  .msg{max-width:82%;padding:10px 13px;border-radius:14px;font-size:14px;animation:rise .32s cubic-bezier(.2,.7,.3,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .msg.caller{align-self:flex-start;background:#fff;border:1px solid var(--line2);border-bottom-left-radius:5px}
+  .msg.kavach{align-self:flex-end;background:var(--teal-tint);border:1px solid #CFE4DF;border-bottom-right-radius:5px;color:var(--teal-d)}
+  .msg .meta{margin-top:7px;display:flex;align-items:center;gap:7px}
+  .msg .chip{font-family:var(--f-mono);font-size:10.5px;color:var(--mut);background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:2px 7px}
+  .msg .chip .cd{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--faint);margin-right:5px;vertical-align:middle}
+  .msg.kavach .who{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:3px;font-weight:600}
+
+  .rail{display:flex;flex-direction:column;gap:18px}
+  .cards{padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px}
+  .tcard{border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 13px;background:var(--card);animation:rise .34s cubic-bezier(.2,.7,.3,1)}
+  .tcard .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px}
+  .tcard .t .d{width:7px;height:7px;border-radius:50%;background:var(--risk);flex:none}
+  .tcard .x{font-size:12.5px;color:var(--mut);margin-top:5px;line-height:1.45}
+  .empty{padding:14px 16px 18px;color:var(--faint);font-size:13px}
+
+  .resp{padding:14px 16px 16px}
+  .resp .mode{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600}
+  .resp .mode .rd{width:8px;height:8px;border-radius:50%;background:var(--safe)}
+  .resp .say{margin-top:9px;font-size:13.5px;color:var(--teal-d);background:var(--teal-tint);border:1px solid #CFE4DF;border-radius:var(--r-sm);padding:10px 12px;display:none}
+  .resp .say.on{display:block;animation:rise .3s}
+  .hp{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
+  .hp .top{display:flex;align-items:center;justify-content:space-between}
+  .hp .title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .hp .title .b{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line);border-radius:5px;padding:2px 6px}
+  .sw{width:42px;height:24px;border-radius:14px;background:var(--line2);border:none;position:relative;transition:.2s;flex:none}
+  .sw.on{background:var(--teal)}
+  .sw .k{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .sw.on .k{left:20px}
+  .hp .timer{font-family:var(--f-mono);font-size:12.5px;color:var(--watch);margin-top:10px;display:none}
+  .hp.active .timer{display:block}
+  .hp .stall{font-size:13px;color:var(--mut);margin-top:6px;font-style:italic}
+
+  .radarlist{padding:10px 16px 16px;display:flex;flex-direction:column;gap:2px}
+  .rrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .rrow:last-child{border-bottom:none}
+  .rrow.hi .rn{color:var(--teal);font-weight:600}
+  .rn{font-size:13px}
+  .rbar{height:4px;border-radius:3px;background:var(--teal-tint);margin-top:5px;position:relative;overflow:hidden}
+  .rbar i{position:absolute;inset:0;background:var(--teal);border-radius:3px;transform-origin:left;transition:transform .6s ease}
+  .rt{font-family:var(--f-mono);font-size:12px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .rt.up{color:var(--safe)} .rt.dn{color:var(--hostile)}
+  .radar-foot{padding:0 16px 15px;font-size:12px;color:var(--faint)}
+  .radar-foot b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+  .reveal{grid-column:1 / -1;display:none;overflow:hidden}
+  .reveal.on{display:grid;grid-template-columns:1fr auto;animation:rise .4s}
+  .reveal .body{padding:20px 22px}
+  .reveal .sev{display:inline-block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:6px;margin-bottom:10px}
+  .reveal h2{font-size:19px;line-height:1.3;margin-bottom:9px;max-width:60ch}
+  .reveal p{font-size:14px;color:var(--mut);max-width:64ch;margin-bottom:12px}
+  .reveal .advice{display:flex;gap:9px;align-items:flex-start;background:var(--teal-tint);border:1px solid #CFE4DF;border-radius:var(--r-sm);padding:11px 13px;font-size:13.5px;color:var(--teal-d);max-width:60ch}
+  .reveal .playbook{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+  .reveal .pb{font-family:var(--f-mono);font-size:11px;color:var(--mut);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+  .reveal .cardwrap{border-left:1px solid var(--line);padding:20px;display:grid;place-items:center;min-width:200px}
+  .reveal .cardwrap .ph{width:150px;aspect-ratio:9/16;border-radius:12px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;overflow:hidden;color:var(--faint);font-size:11px;text-align:center}
+  .reveal .cardwrap img{width:100%;height:100%;object-fit:cover}
+  .reveal .cardwrap .cap{font-family:var(--f-mono);font-size:10px;color:var(--faint);margin-top:8px;letter-spacing:.05em;text-transform:uppercase}
+
+  footer{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 26px}
+  .ctrls{max-width:1180px;margin:0 auto;display:flex;gap:10px;align-items:center}
+  .ctrls input{flex:1;background:var(--paper);border:1px solid var(--line2);border-radius:var(--r-sm);padding:11px 14px;font-size:14px;color:var(--ink);font-family:var(--f-ui)}
+  .ctrls input:focus{outline:2px solid var(--teal-tint);border-color:var(--teal)}
+  .btn{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:var(--r-sm);padding:11px 16px;font-size:13.5px;font-weight:600;transition:.15s;white-space:nowrap}
+  .btn:hover{border-color:var(--teal);color:var(--teal)}
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  .btn.primary:hover{background:var(--teal-d);color:#fff}
+  .toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;box-shadow:var(--shadow-lg);opacity:0;transition:.3s;z-index:40;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg class="glyph" viewBox="0 0 32 32" fill="none">
+        <path d="M16 2.5 4.5 7v8.2C4.5 22.6 9.4 27.9 16 29.5c6.6-1.6 11.5-6.9 11.5-14.3V7L16 2.5Z" fill="#E7F1EF" stroke="#147A6B" stroke-width="1.6"/>
+        <path d="M11 16.2l3.4 3.3L21 12.8" stroke="#147A6B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="name">Kavach</span>
+      <span class="tag">Real-time call intelligence</span>
+    </div>
+    <div class="status">
+      <span class="dot" id="statusDot"></span>
+      <span><span class="txt" id="statusText">Connecting</span> <span class="sub" id="statusSub"></span></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="call card">
+      <div class="callhead">
+        <div class="who">
+          <div class="av"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5 5l1.5-2 4 1.5v3c0 1-.8 1.8-1.8 1.7C11.3 23.4 .6 12.7.3 5.8.2 4.8 1 4 2 4h4.5Z" stroke="#8A909B" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+          <div><b>Unknown caller</b><span>+91 ·· incoming</span></div>
+        </div>
+        <div class="dur mono" id="dur">00:00</div>
+      </div>
+      <div class="banner" id="banner"><div class="inner"><span class="k">⚠ Flagged</span><p id="bannerText"></p></div></div>
+      <div class="trust">
+        <div class="row"><span class="lbl">Caller trust</span><div class="val"><span class="num" id="trustNum">100</span><span class="band" id="trustBand">SAFE</span></div></div>
+        <div class="track"><div class="fill" id="trustFill"></div><div class="thumb" id="trustThumb"></div></div>
+      </div>
+      <div class="transcript" id="transcript"><div class="empty" id="tEmpty">Waiting for a call. Press <b>Simulate a call</b>, or type what a caller says.</div></div>
+    </section>
+
+    <aside class="rail">
+      <section class="card"><h3>What's happening</h3><div class="cards" id="playbook"><div class="empty">Kavach explains each manipulation as it hears it.</div></div></section>
+      <section class="card">
+        <h3>Kavach's response</h3>
+        <div class="resp">
+          <div class="mode"><span class="rd" id="respDot"></span><span id="respMode">Listening for manipulation</span></div>
+          <div class="say" id="respSay"></div>
+          <div class="hp" id="hp">
+            <div class="top"><div class="title">Honeypot mode <span class="b">wastes the scammer's time</span></div>
+              <button class="sw" id="hpSw" onclick="toggleHP()" aria-label="Toggle honeypot"><span class="k"></span></button></div>
+            <div class="timer mono" id="hpTimer">Engaged · 0:00</div>
+            <div class="stall" id="hpStall"></div>
+          </div>
+        </div>
+      </section>
+      <section class="card"><h3>Scam Radar</h3><div class="radarlist" id="radar"></div><div class="radar-foot">Caught on this device today · <b id="caughtHere">0</b></div></section>
+    </aside>
+
+    <section class="reveal card" id="reveal">
+      <div class="body">
+        <span class="sev" id="revSev">HIGH</span>
+        <h2 id="revVerdict"></h2>
+        <p id="revSummary"></p>
+        <div class="advice"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex:none;margin-top:1px"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" stroke="#0F5E52" stroke-width="1.5"/><path d="M9 20h6M10 22h4" stroke="#0F5E52" stroke-width="1.5" stroke-linecap="round"/></svg><span id="revAdvice"></span></div>
+        <div class="playbook" id="revPlaybook"></div>
+      </div>
+      <div class="cardwrap"><div class="ph" id="cardPh">Generating a shareable warning card…</div><div class="cap">Share to warn family</div></div>
+    </section>
+  </main>
+
+  <footer><div class="ctrls">
+    <input id="sayInput" placeholder="Type what the caller says…" onkeydown="if(event.key==='Enter')sayLine()">
+    <button class="btn primary" onclick="demo()">Simulate a call</button>
+    <button class="btn" onclick="reset()">Reset</button>
+  </div></footer>
+  <div class="toast" id="toast"></div>
+
+<script>
+const BASE='/console';
+const $=id=>document.getElementById(id);
+const BANDC={SAFE:'--safe',WATCH:'--watch',RISK:'--risk',HOSTILE:'--hostile'};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function post(u,b){return fetch(BASE+u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});}
+let lastCaller=null, playbook={}, durTimer=null, durStart=null, hpStart=null, hpTimer=null;
+function startDur(){ if(durTimer)return; durStart=Date.now();
+  durTimer=setInterval(()=>{const s=Math.floor((Date.now()-durStart)/1000);
+    $('dur').textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;},1000);}
+function sayLine(){const i=$('sayInput'); if(i.value.trim()){post('/api/say',{text:i.value.trim()}); i.value='';}}
+function demo(){reset(); setTimeout(()=>post('/api/demo'),140);}
+function reset(){post('/api/reset');}
+function toggleHP(){const on=!$('hpSw').classList.contains('on'); $('hpSw').classList.toggle('on',on); post('/api/honeypot',{on});}
+function setTrust(v,band){const c=css(BANDC[band]||'--safe');
+  $('trustNum').textContent=v; $('trustNum').style.color=c;
+  $('trustFill').style.width=v+'%'; $('trustFill').style.background=c;
+  $('trustThumb').style.left=v+'%'; $('trustThumb').style.borderColor=c;
+  const b=$('trustBand'); b.textContent=band; b.style.color=c; b.style.background=css((BANDC[band]||'--safe')+'-t')||'#eee';}
+function addCaller(text){$('tEmpty')?.remove();
+  const el=document.createElement('div'); el.className='msg caller';
+  el.innerHTML=`<div>${text}</div><div class="meta"><span class="chip"><span class="cd"></span><span class="lab">analysing…</span></span></div>`;
+  $('transcript').appendChild(el); lastCaller=el; $('transcript').scrollTop=$('transcript').scrollHeight; startDur();}
+function annotate(tactic,band){ if(!lastCaller||!tactic)return;
+  const chip=lastCaller.querySelector('.chip'); if(!chip)return;
+  chip.querySelector('.cd').style.background=css(BANDC[band]||'--mut');
+  chip.querySelector('.lab').textContent=tactic;}
+function addKavach(text){$('tEmpty')?.remove();
+  const el=document.createElement('div'); el.className='msg kavach';
+  el.innerHTML=`<div class="who">Kavach</div><div>${text}</div>`;
+  $('transcript').appendChild(el); $('transcript').scrollTop=$('transcript').scrollHeight;}
+function upsertPlaybook(tactic,expl,band){ if(!tactic)return;
+  if(Object.keys(playbook).length===0) $('playbook').innerHTML='';
+  let el=playbook[tactic];
+  if(!el){ el=document.createElement('div'); el.className='tcard';
+    el.innerHTML=`<div class="t"><span class="d"></span><span class="nm"></span></div><div class="x"></div>`;
+    $('playbook').prepend(el); playbook[tactic]=el; }
+  el.querySelector('.nm').textContent=tactic; el.querySelector('.d').style.background=css(BANDC[band]||'--risk');
+  if(expl) el.querySelector('.x').textContent=expl;}
+function banner(text){ $('bannerText').textContent=text; $('banner').classList.add('on'); }
+function setResp(mode,color){ $('respMode').textContent=mode; $('respDot').style.background=css(color||'--safe'); }
+function toast(m){const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3400);}
+function renderRadar(d){const max=Math.max(...d.rows.map(r=>r.count));
+  $('radar').innerHTML=d.rows.map(r=>{const up=r.trend>=0;
+    return `<div class="rrow ${r.id===d.highlight?'hi':''}"><div><div class="rn">${r.name}</div>
+      <div class="rbar"><i style="transform:scaleX(${(r.count/max).toFixed(3)})"></i></div></div>
+      <div class="rt ${up?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(r.trend)}%</div></div>`;}).join('');
+  $('caughtHere').textContent=d.caught_here;}
+function resetUI(){
+  $('transcript').innerHTML='<div class="empty" id="tEmpty">Waiting for a call. Press <b>Simulate a call</b>, or type what a caller says.</div>';
+  $('playbook').innerHTML='<div class="empty">Kavach explains each manipulation as it hears it.</div>';
+  playbook={}; lastCaller=null; setTrust(100,'SAFE'); $('banner').classList.remove('on');
+  setResp('Listening for manipulation','--safe'); $('respSay').classList.remove('on');
+  $('hp').classList.remove('active'); $('hpStall').textContent=''; $('reveal').classList.remove('on'); $('dur').textContent='00:00';
+  if(durTimer){clearInterval(durTimer);durTimer=null;} if(hpTimer){clearInterval(hpTimer);hpTimer=null;}}
+
+const ws=new WebSocket(`ws://${location.host}${BASE}/ws`);
+ws.onmessage=ev=>{const m=JSON.parse(ev.data);
+  switch(m.kind){
+    case 'hello': $('statusText').textContent=m.online?'Gemini Live':'On-device';
+      $('statusSub').textContent=m.online?(m.model||''):'fingerprints';
+      $('statusDot').style.background=css(m.online?'--teal':'--watch'); break;
+    case 'heard': addCaller(m.text); break;
+    case 'state': setTrust(m.trust,m.band); annotate(m.tactic,m.band);
+      if(m.tactic) upsertPlaybook(m.tactic,m.explanation,m.band);
+      if(m.state==='CRITICAL'||m.state==='INTERVENED') setResp('Threat confirmed — acting','--hostile'); break;
+    case 'speak':
+      if(m.text.startsWith('Kavach has taken')) setResp('Honeypot engaged','--watch');
+      else { addKavach(m.text); $('respSay').textContent=m.text; $('respSay').classList.add('on'); banner(m.text); } break;
+    case 'family_alert': toast('Family member alerted by SMS'); break;
+    case 'honeypot':
+      if(m.status==='engaged'){ $('hp').classList.add('active'); setResp('Honeypot engaged — wasting their time','--watch');
+        hpStart=Date.now(); if(hpTimer)clearInterval(hpTimer);
+        hpTimer=setInterval(()=>{const s=Math.floor((Date.now()-hpStart)/1000);
+          $('hpTimer').textContent=`Engaged · ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;},1000); }
+      if(m.status==='stall'){ $('hpStall').textContent='“'+m.line+'”'; addKavach(m.line); } break;
+    case 'forensic':
+      const sev={low:'--safe',medium:'--watch',high:'--hostile'}[m.severity]||'--hostile';
+      $('revSev').textContent=(m.severity||'high').toUpperCase(); $('revSev').style.color=css(sev); $('revSev').style.background=css(sev+'-t')||'#eee';
+      $('revVerdict').textContent=m.verdict; $('revSummary').textContent=m.summary; $('revAdvice').textContent=m.advice;
+      $('revPlaybook').innerHTML=(m.playbook||[]).map(p=>`<span class="pb">${p}</span>`).join('');
+      $('reveal').classList.add('on'); break;
+    case 'card': $('cardPh').innerHTML=`<img src="${m.url}" alt="warning card">`; break;
+    case 'radar': renderRadar(m); break;
+    case 'reset': resetUI(); break;
+  }};
+ws.onopen=()=>console.log('kavach console connected');
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# secrets — never commit
+**/.env
+.env
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# models / generated
+**/models/
+*.gguf
+*.jsonl
+kavach/ui/static/**/card*.png
+# android
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+*.iml
+.idea/

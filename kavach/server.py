@@ -12,6 +12,16 @@ from core.brain import analyze as analyze_transcript
 
 app = FastAPI(title="Kavach local backend", version="0.1.0")
 
+# The demo / operator console (Trust Meter, playbook, honeypot, forensic, radar).
+# Mounted at /console; shares the same enriched brain + scam_scripts.yaml as the
+# Android client. Optional — a failed import must never take the phone API down.
+try:
+    from console.app import console_app
+    app.mount("/console", console_app)
+except Exception as _console_error:  # pragma: no cover
+    import logging
+    logging.getLogger(__name__).warning("Console UI unavailable: %s", _console_error)
+
 
 class AnalyzeRequest(BaseModel):
     transcript: str = Field(min_length=1, max_length=4_000)

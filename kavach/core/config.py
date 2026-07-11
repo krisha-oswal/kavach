@@ -29,7 +29,9 @@ class Settings:
     whisper_device: str = os.getenv("WHISPER_DEVICE", "cpu")
     whisper_compute_type: str = os.getenv("WHISPER_COMPUTE_TYPE", "int8")
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
-    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
+    # gemini-3.5-flash gives the richest structured read + plain-language
+    # explanation; thinking is disabled at call sites for speed + reliability.
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
     gemini_live_model: str = os.getenv("GEMINI_LIVE_MODEL", "")
     gemini_vision_model: str = os.getenv("GEMINI_VISION_MODEL", "")
     trusted_callers: tuple[str, ...] = _csv("TRUSTED_CALLERS")

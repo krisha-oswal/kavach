@@ -9,6 +9,10 @@ data class Signal(
     val name: String,
     val counter: String,
     val source: SignalSource = SignalSource.TRANSCRIPT,
+    // Enrichment from the backend brain (optional, backward-compatible): a short
+    // manipulation label and a plain-language explanation to show the victim.
+    val tactic: String = "",
+    val explanation: String = "",
 ) {
     init {
         require(confidence in 0.0..1.0) { "confidence must be between 0 and 1" }
