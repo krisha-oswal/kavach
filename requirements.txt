@@ -1,0 +1,23 @@
+# --- core logic + UI (needed for simulation mode; installs clean on Windows) ---
+pyyaml
+fastapi
+uvicorn[standard]
+websockets
+pydantic
+requests
+python-dotenv
+
+# --- live mode (mic + local models); heavier, install when building live path ---
+sounddevice
+webrtcvad-wheels
+numpy
+faster-whisper
+llama-cpp-python
+pyttsx3
+
+# --- day-of cloud (PS1 Live API, NB2 card) ---
+google-genai
+pillow
+
+# --- optional fallback host for open models ---
+openai

@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f6f5">
+<title>Kavach — Judge Projection</title>
+<style>
+  :root{
+    --paper:#f4f6f5;--card:#fff;--ink:#17201e;--muted:#586460;--faint:#7b8783;
+    --line:#dfe5e2;--line-strong:#cbd5d1;--teal:#116f61;--teal-dark:#0c574d;
+    --teal-soft:#e6f1ee;--safe:#187a5d;--watch:#a96f12;--risk:#c65e21;--danger:#c9423a;
+    --safe-soft:#e5f2ec;--watch-soft:#f8eedb;--risk-soft:#fae9df;--danger-soft:#f9e5e3;
+    --blue:#315f8a;--blue-soft:#e8eff6;--shadow:0 1px 2px rgba(20,35,31,.04),0 8px 28px rgba(20,35,31,.055);
+    --radius:14px;--radius-sm:9px;--display:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+    --ui:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+    --mono:"Cascadia Mono","Cascadia Code",ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--paper);scroll-behavior:smooth}
+  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--ui);line-height:1.45;-webkit-font-smoothing:antialiased}
+  button,input{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid rgba(17,111,97,.24);outline-offset:2px}
+  .skip{position:fixed;left:12px;top:8px;z-index:100;padding:8px 12px;background:var(--ink);color:#fff;border-radius:7px;transform:translateY(-160%)}
+  .skip:focus{transform:none}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .eyebrow{font-family:var(--mono);font-size:10px;line-height:1.3;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+  .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+  header{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line);background:rgba(244,246,245,.94);backdrop-filter:blur(12px);padding:12px 24px}
+  .header-inner{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .shield{width:32px;height:32px;flex:none}
+  .brand-name{font-family:var(--display);font-size:20px;font-weight:680;letter-spacing:-.025em}
+  .projection-tag{display:inline-flex;align-items:center;margin-left:4px;padding:4px 8px;border:1px solid var(--line-strong);border-radius:6px;background:#fff;color:var(--muted);font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+  .header-note{font-size:12px;color:var(--muted);text-align:right}.header-note strong{color:var(--ink);font-weight:650}
+
+  main{width:min(1280px,100%);margin:auto;padding:18px 24px 112px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  .connection{display:grid;grid-template-columns:1.1fr .9fr;overflow:hidden;margin-bottom:14px}
+  .connection-main{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .connection-copy{display:flex;align-items:center;gap:12px;min-width:0}
+  .phone-icon{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:11px;background:var(--teal-soft);color:var(--teal)}
+  .connection h1{margin:2px 0 1px;font:680 18px/1.25 var(--display);letter-spacing:-.015em}
+  .connection p{margin:0;color:var(--muted);font-size:12.5px}
+  .link-state{display:flex;align-items:center;gap:8px;flex:none;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font:650 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--watch);flex:none}.status-dot.live{background:var(--safe);box-shadow:0 0 0 4px var(--safe-soft)}.status-dot.off{background:var(--danger)}
+  .relay{border-left:1px solid var(--line);padding:14px 18px;display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#fbfcfb}
+  .relay-item strong{display:block;margin-top:4px;font-size:12px}.relay-item span{display:block;margin-top:2px;color:var(--muted);font-size:11px}
+
+  .runtime{display:grid;grid-template-columns:1.12fr 1fr 1fr;margin-bottom:14px;overflow:hidden}
+  .runtime-block{min-width:0;padding:14px 17px;border-right:1px solid var(--line)}.runtime-block:last-child{border-right:0}
+  .runtime-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+  .mode-pill{border-radius:999px;padding:4px 8px;background:var(--teal-soft);color:var(--teal-dark);font:650 9px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+  .mode-pill.waiting{background:var(--watch-soft);color:var(--watch)}.mode-pill.rules{background:var(--risk-soft);color:var(--risk)}.mode-pill.error{background:var(--danger-soft);color:var(--danger)}
+  .runtime-model{overflow-wrap:anywhere;font:650 13px/1.4 var(--mono);color:var(--ink)}
+  .runtime-detail{margin-top:4px;color:var(--muted);font-size:11.5px}
+
+  .workbench{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,.85fr);gap:14px;align-items:start}
+  .call{min-height:660px;display:flex;flex-direction:column;overflow:hidden}
+  .call-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 17px;border-bottom:1px solid var(--line)}
+  .caller{display:flex;align-items:center;gap:10px}.caller-avatar{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--faint)}
+  .caller strong{display:block;font-size:14px}.caller span{display:block;color:var(--faint);font-size:11.5px}
+  .call-meta{text-align:right}.call-meta .source{display:block;color:var(--muted);font:600 10px/1.4 var(--mono);text-transform:uppercase}.call-meta .duration{font:650 14px/1.4 var(--mono)}
+
+  .stage-wrap{padding:15px 17px 13px;border-bottom:1px solid var(--line);background:#fbfcfb}
+  .section-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.section-row p{margin:0;color:var(--muted);font-size:11px}
+  .stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+  .stage{position:relative;min-width:0;padding-top:13px;color:var(--faint);font:600 10px/1.25 var(--mono);text-align:center;text-transform:uppercase;letter-spacing:.04em}
+  .stage::before{content:"";position:absolute;top:3px;left:0;right:0;height:3px;border-radius:3px;background:var(--line)}
+  .stage.reached{color:var(--teal-dark)}.stage.reached::before{background:var(--teal)}.stage.current::before{height:5px;top:2px;background:var(--risk)}.stage.current{color:var(--risk);font-weight:750}
+  .stage-status{display:block;margin-top:3px;font:500 8px/1.2 var(--mono);letter-spacing:0;text-transform:none;color:var(--faint)}
+
+  .trust{padding:14px 17px 15px;border-bottom:1px solid var(--line)}
+  .trust-top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:9px}.trust-value{display:flex;align-items:baseline;gap:8px}.trust-number{font:680 29px/1 var(--display);font-variant-numeric:tabular-nums}.trust-band{padding:3px 7px;border-radius:5px;background:var(--safe-soft);color:var(--safe);font:700 9px/1 var(--mono);letter-spacing:.08em}
+  .trust-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--danger-soft),var(--watch-soft) 45%,var(--safe-soft));position:relative}
+  .trust-fill{position:absolute;inset:0 auto 0 0;width:100%;border-radius:8px;background:var(--safe);transition:width .5s ease,background .3s ease}
+  .trust-copy{display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:var(--faint);font-size:10.5px}
+
+  .transcript-head{padding:13px 17px 0;display:flex;align-items:end;justify-content:space-between;gap:12px}.transcript-head h2{margin:2px 0 0;font:680 15px/1.3 var(--display)}.transcript-head span{color:var(--faint);font-size:10.5px}
+  .transcript{flex:1;min-height:260px;max-height:390px;overflow-y:auto;padding:13px 17px 18px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;overscroll-behavior:contain}
+  .empty{padding:16px;border:1px dashed var(--line-strong);border-radius:10px;background:#fbfcfb;color:var(--muted);font-size:12.5px;text-align:center}
+  .msg{max-width:86%;padding:10px 12px;border-radius:12px;animation:rise .25s ease}.msg.caller-msg{align-self:flex-start;border:1px solid var(--line-strong);border-bottom-left-radius:4px;background:#fff}.msg.guardian-msg{align-self:flex-end;border:1px solid #cce0da;border-bottom-right-radius:4px;background:var(--teal-soft);color:var(--teal-dark)}
+  @keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .msg-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px;color:var(--faint);font:600 9px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase}.msg.guardian-msg .msg-label{color:var(--teal)}
+  .msg-text{font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere}.msg-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.chip{padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--muted);font:550 9px/1.3 var(--mono)}.chip.pending{color:var(--faint)}.interim{opacity:.7}
+
+  .rail{display:flex;flex-direction:column;gap:14px}.panel-head{padding:14px 16px 10px;border-bottom:1px solid var(--line)}.panel-head h2{margin:2px 0 0;font:680 15px/1.3 var(--display)}.panel-head p{margin:3px 0 0;color:var(--muted);font-size:11.5px}
+  .evidence{padding:13px 15px 15px}.tool-line{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfcfb}.tool-name{overflow-wrap:anywhere;font:650 11px/1.35 var(--mono)}.validation{flex:none;padding:3px 7px;border-radius:999px;background:var(--watch-soft);color:var(--watch);font:700 8.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase}.validation.ok{background:var(--safe-soft);color:var(--safe)}
+  .evidence-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.datum{min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:8px}.datum strong{display:block;margin-top:3px;font-size:11.5px;overflow-wrap:anywhere}.datum.wide{grid-column:1/-1}.quote{font-weight:500!important;color:var(--muted);line-height:1.4}
+  .validation-note{margin:9px 1px 0;color:var(--faint);font-size:10.5px}
+
+  .trace{list-style:none;margin:0;padding:12px 15px 15px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.trace-step{min-width:0;position:relative;padding:9px 8px 8px;border:1px solid var(--line);border-radius:8px;background:#fbfcfb}.trace-step::after{content:"›";position:absolute;right:-7px;top:50%;z-index:2;transform:translateY(-50%);width:13px;height:18px;display:grid;place-items:center;background:var(--card);color:var(--faint);font-size:14px}.trace-step:last-child::after{display:none}.trace-step.done{border-color:#c7ded7;background:var(--teal-soft)}.trace-step.active{border-color:#ead0a2;background:var(--watch-soft)}
+  .trace-step strong{display:block;margin:4px 0 3px;font-size:10px}.trace-step p{margin:0;color:var(--muted);font-size:9px;line-height:1.35;overflow-wrap:anywhere}.trace-time{display:block;margin-top:5px;color:var(--faint);font:500 8px/1.2 var(--mono)}
+
+  .response{padding:13px 15px 15px}.response-state{display:flex;gap:10px;align-items:flex-start}.response-state .status-dot{margin-top:5px}.response-state strong{display:block;font-size:12.5px}.response-state p{margin:3px 0 0;color:var(--muted);font-size:11.5px}.spoken{display:none;margin-top:10px;padding:9px 10px;border-left:3px solid var(--teal);border-radius:0 8px 8px 0;background:var(--teal-soft);color:var(--teal-dark);font-size:12px}.spoken.on{display:block}
+  .barge{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}.barge strong{font-size:10px}.barge span{color:var(--muted);font-size:9.5px;text-align:right}.barge .cap{font-family:var(--mono);color:var(--safe)}
+  .honeypot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}.honeypot strong{display:block;font-size:11px}.honeypot small{display:block;color:var(--faint);font-size:9.5px}.switch{width:38px;height:22px;padding:0;border:0;border-radius:20px;background:var(--line-strong);position:relative;flex:none}.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:left .18s}.switch.on{background:var(--teal)}.switch.on::after{left:18px}
+  .stall{margin-top:7px;color:var(--muted);font-size:10.5px;font-style:italic}
+
+  .tactics{padding:10px 15px 15px;display:flex;flex-direction:column;gap:7px}.tactic{padding:9px 10px;border:1px solid var(--line);border-radius:8px}.tactic-top{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:650}.tactic-dot{width:7px;height:7px;border-radius:50%;background:var(--risk)}.tactic p{margin:4px 0 0;color:var(--muted);font-size:10.5px}
+
+  .radar{grid-column:1/-1;margin-top:14px;box-shadow:none}.radar summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;cursor:pointer}.radar summary::-webkit-details-marker{display:none}.radar-title{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:650}.demo-label{padding:3px 7px;border:1px solid var(--line-strong);border-radius:5px;color:var(--faint);font:650 8px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}.radar-summary{color:var(--muted);font-size:10.5px}.radar-body{border-top:1px solid var(--line);padding:12px 16px 15px}.radar-disclaimer{margin:0 0 9px;color:var(--risk);font-size:10.5px}.radar-list{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.radar-row{padding:8px;border:1px solid var(--line);border-radius:7px}.radar-row strong{display:flex;justify-content:space-between;gap:8px;font-size:10.5px}.radar-row span{color:var(--muted);font:500 9px/1.3 var(--mono)}
+
+  .reveal{grid-column:1/-1;display:none;margin-top:14px;overflow:hidden}.reveal.on{display:grid;grid-template-columns:1fr 170px}.reveal-body{padding:17px 19px}.severity{display:inline-block;padding:3px 7px;border-radius:5px;background:var(--danger-soft);color:var(--danger);font:700 9px/1 var(--mono);letter-spacing:.08em}.reveal h2{margin:8px 0 5px;font:680 17px/1.3 var(--display)}.reveal p{margin:0 0 9px;max-width:72ch;color:var(--muted);font-size:12px}.advice{padding:9px 10px;border-radius:8px;background:var(--teal-soft);color:var(--teal-dark);font-size:11.5px}.playbook{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.playbook span{padding:3px 6px;border:1px solid var(--line);border-radius:5px;color:var(--muted);font:500 9px/1.2 var(--mono)}.card-preview{border-left:1px solid var(--line);background:#fbfcfb;padding:14px;display:grid;place-items:center;text-align:center;color:var(--faint);font-size:9px}.card-preview img{display:block;width:105px;max-height:180px;object-fit:cover;border:1px solid var(--line);border-radius:7px;margin-bottom:5px}
+
+  footer{position:fixed;z-index:30;left:0;right:0;bottom:0;border-top:1px solid var(--line);background:rgba(255,255,255,.96);backdrop-filter:blur(12px);padding:10px 24px}.controls{width:min(1280px,100%);margin:auto;display:grid;grid-template-columns:auto minmax(180px,1fr) auto auto;align-items:center;gap:8px}.demo-copy{padding-right:5px}.demo-copy strong{display:block;font-size:10.5px}.demo-copy span{display:block;color:var(--faint);font-size:9px}.controls label{min-width:0}.controls input{width:100%;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper);padding:9px 11px;color:var(--ink);font-size:12px}.btn{border:1px solid var(--line-strong);border-radius:8px;background:#fff;color:var(--ink);padding:9px 12px;font-size:11px;font-weight:650}.btn:hover{border-color:var(--teal);color:var(--teal)}.btn.primary{border-color:var(--teal);background:var(--teal);color:#fff}.btn.primary:hover{background:var(--teal-dark);color:#fff}.toast{position:fixed;z-index:50;left:50%;bottom:82px;max-width:min(430px,calc(100vw - 24px));transform:translate(-50%,10px);padding:9px 13px;border-radius:8px;background:var(--ink);color:#fff;font-size:11px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media(max-width:980px){.connection,.runtime{grid-template-columns:1fr}.relay,.runtime-block{border-left:0;border-right:0;border-top:1px solid var(--line)}.runtime-block:first-child{border-top:0}.workbench{grid-template-columns:1fr}.call{min-height:590px}.radar-list{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:680px){header{padding:10px 14px}.header-note{display:none}.projection-tag{display:none}main{padding:12px 12px 174px}.connection-main{align-items:flex-start;flex-direction:column}.link-state{align-self:stretch;justify-content:center}.relay{grid-template-columns:1fr}.runtime{margin-bottom:10px}.stages{gap:3px}.stage{font-size:8px}.stage-status{display:none}.workbench{gap:10px}.call{min-height:560px}.msg{max-width:94%}.trace{grid-template-columns:1fr 1fr}.trace-step:nth-child(2)::after{display:none}.trace-step::after{content:"↓";right:auto;top:auto;bottom:-12px;left:50%;width:18px;height:13px;transform:translateX(-50%)}.trace-step:nth-child(3)::after{content:"›";right:-7px;top:50%;bottom:auto;left:auto;transform:translateY(-50%)}.radar-list{grid-template-columns:1fr}.reveal.on{grid-template-columns:1fr}.card-preview{border-left:0;border-top:1px solid var(--line)}footer{padding:9px 12px}.controls{grid-template-columns:1fr 1fr}.demo-copy{grid-column:1/-1}.controls label{grid-column:1/-1}.btn{width:100%}.toast{bottom:165px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#liveTranscript">Skip to live transcript</a>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <svg class="shield" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2.5 4.5 7v8.2C4.5 22.6 9.4 27.9 16 29.5c6.6-1.6 11.5-6.9 11.5-14.3V7L16 2.5Z" fill="#e6f1ee" stroke="#116f61" stroke-width="1.6"/><path d="M11 16.2l3.4 3.3L21 12.8" stroke="#116f61" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-name">Kavach</span><span class="projection-tag">Judge projection</span>
+    </div>
+    <div class="header-note"><strong>The guardian lives on the phone.</strong><br>This screen mirrors its live evidence.</div>
+  </div>
+</header>
+
+<main>
+  <section class="connection card" aria-labelledby="phoneTitle">
+    <div class="connection-main">
+      <div class="connection-copy">
+        <div class="phone-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M10 18.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        <div><span class="eyebrow">Phone guardian</span><h1 id="phoneTitle">Awaiting phone audio</h1><p id="phoneDetail">Projection connected; no guardian audio observed yet.</p></div>
+      </div>
+      <div class="link-state" id="phoneBadge" role="status" aria-live="polite"><span class="status-dot" id="phoneDot"></span><span id="phoneBadgeText">Standby</span></div>
+    </div>
+    <div class="relay" aria-label="Connection details">
+      <div class="relay-item"><span class="eyebrow">Projection relay</span><strong id="relayStatus">Connecting…</strong><span id="relayDetail">WebSocket /ws</span></div>
+      <div class="relay-item"><span class="eyebrow">Input source</span><strong id="sourceLabel">No session</strong><span id="sourceDetail">Phone events take priority</span></div>
+    </div>
+  </section>
+
+  <section class="runtime card" aria-label="Verified runtime capabilities">
+    <div class="runtime-block">
+      <div class="runtime-top"><span class="eyebrow">Active decision path</span><span class="mode-pill waiting" id="modePill">Standby</span></div>
+      <div class="runtime-model" id="activeModel">Waiting for first signal</div>
+      <div class="runtime-detail" id="activeDetail">Mode changes only when a real runtime event arrives.</div>
+    </div>
+    <div class="runtime-block">
+      <div class="runtime-top"><span class="eyebrow">Streaming audio path</span><span class="mode-pill waiting" id="liveReady">Checking</span></div>
+      <div class="runtime-model" id="liveModel">Loading /api/capabilities…</div>
+      <div class="runtime-detail" id="liveDetail">Input and output format pending.</div>
+    </div>
+    <div class="runtime-block">
+      <div class="runtime-top"><span class="eyebrow">On-device fallback</span><span class="mode-pill waiting" id="localReady">Checking</span></div>
+      <div class="runtime-model" id="localModel">Loading /api/capabilities…</div>
+      <div class="runtime-detail" id="localDetail">Gemma identity and readiness are reported by the local runtime.</div>
+    </div>
+  </section>
+
+  <div class="workbench">
+    <section class="call card" aria-labelledby="transcriptTitle">
+      <div class="call-head">
+        <div class="caller"><div class="caller-avatar" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5 5l1.5-2 4 1.5v3c0 1-.8 1.8-1.8 1.7C11.3 23.4.6 12.7.3 5.8.2 4.8 1 4 2 4h4.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div><strong>Unknown caller</strong><span>+91 · protected call</span></div></div>
+        <div class="call-meta"><span class="source" id="callSource">Guardian idle</span><span class="duration" id="duration">00:00</span></div>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="section-row"><span class="eyebrow">Scam playbook progression</span><p>Only observed stages are marked</p></div>
+        <ol class="stages" id="stageTrack">
+          <li class="stage" data-stage="hook">Hook<span class="stage-status">waiting</span></li>
+          <li class="stage" data-stage="authority">Authority<span class="stage-status">waiting</span></li>
+          <li class="stage" data-stage="isolation">Isolation<span class="stage-status">waiting</span></li>
+          <li class="stage" data-stage="urgency">Urgency<span class="stage-status">waiting</span></li>
+          <li class="stage" data-stage="extraction">Extraction<span class="stage-status">waiting</span></li>
+        </ol>
+      </div>
+
+      <div class="trust">
+        <div class="trust-top"><div><span class="eyebrow">Caller trust</span><div class="trust-copy">Starts at 100; distinct manipulation tactics lower it.</div></div><div class="trust-value"><span class="trust-number" id="trustNumber">100</span><span class="trust-band" id="trustBand">SAFE</span></div></div>
+        <div class="trust-track" id="trustTrack" role="progressbar" aria-label="Caller trust" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="trust-fill" id="trustFill"></div></div>
+        <div class="trust-copy"><span>0 · hostile</span><span id="guardCopy">Two-hit confirmation guard armed</span><span>100 · safe</span></div>
+      </div>
+
+      <div class="transcript-head"><div><span class="eyebrow">Continuous transcript</span><h2 id="transcriptTitle">What the guardian hears</h2></div><span id="transcriptCount">0 utterances</span></div>
+      <div class="transcript" id="liveTranscript" role="log" aria-live="polite" aria-relevant="additions text">
+        <div class="empty" id="transcriptEmpty">Waiting for the phone guardian. Browser simulation controls are available below as a clearly labelled fallback.</div>
+      </div>
+    </section>
+
+    <aside class="rail" aria-label="Decision and action evidence">
+      <section class="card" aria-labelledby="evidenceTitle">
+        <div class="panel-head"><span class="eyebrow">Decision evidence</span><h2 id="evidenceTitle">Validated structured signal</h2><p>Model output cannot act until schema and local policy checks pass.</p></div>
+        <div class="evidence">
+          <div class="tool-line"><span class="tool-name" id="toolName">report_scam_signal</span><span class="validation" id="validationStatus">Awaiting signal</span></div>
+          <div class="evidence-grid">
+            <div class="datum"><span class="eyebrow">Stage</span><strong id="evidenceStage">—</strong></div>
+            <div class="datum"><span class="eyebrow">Source</span><strong id="evidenceSource">—</strong></div>
+            <div class="datum wide"><span class="eyebrow">Tactic</span><strong id="evidenceTactic">—</strong></div>
+            <div class="datum wide"><span class="eyebrow">Audible evidence</span><strong class="quote" id="evidenceQuote">No evidence received.</strong></div>
+          </div>
+          <p class="validation-note" id="validationNote">Gemini Live calls are allowlisted, schema-checked, deduplicated, then passed through the two-hit local guard. Simulation and fallback signals are labelled separately.</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="traceTitle">
+        <div class="panel-head"><span class="eyebrow">Agent audit</span><h2 id="traceTitle">Sense → decide → act → check</h2></div>
+        <ol class="trace" id="trace">
+          <li class="trace-step" data-trace="sense"><span class="eyebrow">Sense</span><strong>Awaiting audio</strong><p>16 kHz phone PCM</p><span class="trace-time">—</span></li>
+          <li class="trace-step" data-trace="decide"><span class="eyebrow">Decide</span><strong>No signal</strong><p>Observe silently</p><span class="trace-time">—</span></li>
+          <li class="trace-step" data-trace="act"><span class="eyebrow">Act</span><strong>No action</strong><p>Human remains in control</p><span class="trace-time">—</span></li>
+          <li class="trace-step" data-trace="check"><span class="eyebrow">Check</span><strong>Guard armed</strong><p>Await corroboration</p><span class="trace-time">—</span></li>
+        </ol>
+      </section>
+
+      <section class="card" aria-labelledby="responseTitle">
+        <div class="panel-head"><span class="eyebrow">Phone action</span><h2 id="responseTitle">Intervention & barge-in</h2></div>
+        <div class="response">
+          <div class="response-state"><span class="status-dot" id="actionDot"></span><div><strong id="actionStatus">Monitoring silently</strong><p id="actionDetail">Kavach speaks only after corroborated risk.</p></div></div>
+          <div class="spoken" id="spokenText"></div>
+          <div class="barge"><div><strong>Barge-in</strong><br><span class="cap" id="bargeCapability">Checking capability…</span></div><span id="bargeEvent">No interruption observed</span></div>
+          <div class="honeypot"><div><strong>Honeypot handoff</strong><small>Optional demo mode; never implied as a cellular pickup</small></div><button type="button" class="switch" id="honeypotSwitch" aria-label="Enable honeypot simulation" aria-pressed="false"></button></div>
+          <div class="stall" id="honeypotStall"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="tacticsTitle">
+        <div class="panel-head"><span class="eyebrow">Human-readable reasoning</span><h2 id="tacticsTitle">Manipulation detected</h2></div>
+        <div class="tactics" id="tactics"><div class="empty">No manipulation detected yet.</div></div>
+      </section>
+    </aside>
+  </div>
+
+  <details class="radar card">
+    <summary><span class="radar-title">Scam trend context <span class="demo-label">Seeded demo data</span></span><span class="radar-summary" id="radarSummary">Context only · 0 local catches</span></summary>
+    <div class="radar-body"><p class="radar-disclaimer">These weekly counts and trends are illustrative seeded baselines, not a live national feed. Only “local catches” are session-generated.</p><div class="radar-list" id="radarList"></div></div>
+  </details>
+
+  <section class="reveal card" id="forensicReveal" aria-labelledby="forensicTitle">
+    <div class="reveal-body"><span class="severity" id="forensicSeverity">HIGH</span><h2 id="forensicTitle">Post-call explanation</h2><p id="forensicSummary"></p><div class="advice" id="forensicAdvice"></div><div class="playbook" id="forensicPlaybook"></div></div>
+    <div class="card-preview" id="cardPreview">Share card<br>generated only when available</div>
+  </section>
+</main>
+
+<footer aria-label="Browser simulation controls">
+  <div class="controls">
+    <div class="demo-copy"><strong>Browser simulation only</strong><span>Fallback for judging; not the product surface</span></div>
+    <label><span class="sr-only">Simulated caller line</span><input id="sayInput" autocomplete="off" placeholder="Type a simulated caller line…"></label>
+    <button type="button" class="btn primary" id="simulateButton">Run scripted demo</button>
+    <button type="button" class="btn" id="resetButton">Reset</button>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const STAGES = ['hook','authority','isolation','urgency','extraction'];
+  const BAND_COLORS = {SAFE:'--safe',WATCH:'--watch',RISK:'--risk',HOSTILE:'--danger'};
+  const BAND_SOFT = {SAFE:'--safe-soft',WATCH:'--watch-soft',RISK:'--risk-soft',HOSTILE:'--danger-soft'};
+  const state = {origin:'standby',simulationArmed:false,activeMode:'',liveModel:'',gemmaLabel:'',gemmaReady:false,lastCaller:'',lastCallerNode:null,interimNode:null,utterances:0,startedAt:0,durationTimer:null,hpStarted:0,hpTimer:null,capabilityTimer:null,tactics:new Map(),ws:null,retry:0};
+  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const now = () => new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
+  const bandFor = trust => trust <= 20 ? 'HOSTILE' : trust <= 40 ? 'RISK' : trust <= 70 ? 'WATCH' : 'SAFE';
+  const basename = path => String(path || '').split(/[\\/]/).pop();
+
+  function request(path, body) {
+    return fetch(path, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body || {})})
+      .then(response => { if (!response.ok) throw new Error(`${response.status} ${response.statusText}`); return response; })
+      .catch(error => { showToast(`Demo control unavailable: ${error.message}`); throw error; });
+  }
+
+  function showToast(message) {
+    const node = $('toast'); node.textContent = message; node.classList.add('show');
+    window.clearTimeout(showToast.timer); showToast.timer = window.setTimeout(() => node.classList.remove('show'), 3200);
+  }
+
+  function setPill(node, text, tone='waiting') {
+    node.textContent = text; node.className = `mode-pill ${tone}`;
+  }
+
+  function friendlyGemma(gemma) {
+    const identity = gemma?.model_name || basename(gemma?.model_path);
+    if (!identity) return 'Local model identity unavailable';
+    if (/gemma[\s._-]*4[\s._-]*e2b/i.test(identity)) return 'Gemma 4 E2B · local';
+    return `${identity} · local`;
+  }
+
+  function renderCapabilities(caps) {
+    state.liveModel = String(caps.live_model || 'Live model not reported');
+    $('liveModel').textContent = state.liveModel;
+    const input = caps.input_audio || 'input format unknown';
+    const output = caps.output_audio || 'output format unknown';
+    $('liveDetail').textContent = `${input} in · ${output} out · API ${caps.live_api_version || 'version unknown'}`;
+    setPill($('liveReady'), caps.gemini_live ? 'Configured' : 'Unavailable', caps.gemini_live ? '' : 'error');
+    $('bargeCapability').textContent = caps.barge_in ? 'ARMED · speech interrupts audio' : 'NOT REPORTED';
+    $('bargeCapability').style.color = css(caps.barge_in ? '--safe' : '--faint');
+
+    const gemma = caps.gemma || {};
+    const edge = caps.gemma_android || {};
+    const edgeConfigured = Boolean(edge.model_id);
+    state.gemmaLabel = edgeConfigured ? 'Gemma 4 E2B · LiteRT-LM' : friendlyGemma(gemma);
+    state.gemmaReady = Boolean(gemma.real_gemma_loaded);
+    $('localModel').textContent = state.gemmaLabel;
+    let localStatus = edgeConfigured ? (edge.model_file_exists ? 'Weights staged' : 'Import required') : String(gemma.availability || 'not reported').replaceAll('_',' ');
+    let localDetail = edgeConfigured ? `${edge.runtime || 'LiteRT-LM'} · phone reports readiness at runtime` : `${gemma.backend || 'local backend'} · ${localStatus}`;
+    if (gemma.real_gemma_loaded) { localStatus = 'Ready'; localDetail += ' · desktop identity verified'; }
+    else if (!edgeConfigured && gemma.model_file_exists) localDetail += ' · weights present; loads on demand';
+    else if (!edgeConfigured) localDetail += ' · deterministic rules remain available';
+    $('localDetail').textContent = localDetail;
+    setPill($('localReady'), localStatus, gemma.real_gemma_loaded ? '' : (edge.model_file_exists || gemma.model_file_exists ? 'waiting' : 'rules'));
+    if (state.activeMode) setMode(state.activeMode);
+  }
+
+  async function loadCapabilities() {
+    try {
+      const response = await fetch('/api/capabilities', {cache:'no-store'});
+      if (!response.ok) throw new Error(`${response.status}`);
+      renderCapabilities(await response.json());
+    } catch (error) {
+      $('liveModel').textContent = 'Capability endpoint unavailable';
+      $('liveDetail').textContent = 'No model identity is inferred or fabricated.';
+      $('localModel').textContent = 'Capability endpoint unavailable';
+      $('localDetail').textContent = 'Runtime readiness could not be verified.';
+      setPill($('liveReady'),'Unverified','error'); setPill($('localReady'),'Unverified','error');
+    }
+  }
+
+  function setOrigin(origin, detail='') {
+    state.origin = origin;
+    const phone = origin === 'phone'; const simulation = origin === 'simulation';
+    $('phoneTitle').textContent = phone ? 'Phone guardian streaming' : simulation ? 'Browser simulation active' : 'Awaiting phone audio';
+    $('phoneDetail').textContent = detail || (phone ? 'Audio and decisions are mirrored from the real guardian.' : simulation ? 'Explicit fallback mode; no phone connection is being claimed.' : 'Projection connected; no guardian audio observed yet.');
+    $('phoneDot').className = `status-dot${phone ? ' live' : ''}`;
+    $('phoneBadgeText').textContent = phone ? 'Phone live' : simulation ? 'Demo mode' : 'Standby';
+    $('sourceLabel').textContent = phone ? 'Real phone guardian' : simulation ? 'Browser simulation' : 'No session';
+    $('sourceDetail').textContent = phone ? 'PCM audio event observed' : simulation ? 'Seeded/typed transcript input' : 'Phone events take priority';
+    $('callSource').textContent = phone ? 'Live phone audio' : simulation ? 'Simulation input' : 'Guardian idle';
+  }
+
+  function setMode(mode) {
+    const raw = String(mode || '').toLowerCase();
+    if (!raw || raw === 'idle') return;
+    state.activeMode = raw;
+    if (raw.includes('gemini_live') || raw === 'online') {
+      setPill($('modePill'),'Gemini Live'); $('activeModel').textContent = state.liveModel || 'Live model identity pending';
+      $('activeDetail').textContent = 'Streaming audio · allowlisted structured tool calls';
+      if (state.origin !== 'simulation') setOrigin('phone','Gemini Live phone session observed by the projection.');
+    } else if (raw.startsWith('gemma')) {
+      setPill($('modePill'),'Gemma local'); $('activeModel').textContent = state.gemmaLabel || 'Local model identity pending';
+      $('activeDetail').textContent = 'On-device sense → decide → act → check agent';
+    } else if (raw.includes('rule') || raw.includes('fallback') || raw === 'offline') {
+      setPill($('modePill'),'Rules','rules'); $('activeModel').textContent = 'Deterministic rules';
+      $('activeDetail').textContent = 'On-device fingerprinting + local two-hit safety guard';
+    } else if (raw === 'gemini') {
+      setPill($('modePill'),'Online demo','waiting'); $('activeModel').textContent = 'Backend analysis path';
+      $('activeDetail').textContent = 'Non-Live simulation analysis; kept distinct from Gemini Live';
+    } else {
+      setPill($('modePill'),raw,'waiting'); $('activeModel').textContent = raw;
+      $('activeDetail').textContent = 'Runtime-reported mode';
+    }
+  }
+
+  function startDuration() {
+    if (state.durationTimer) return;
+    state.startedAt = Date.now();
+    state.durationTimer = window.setInterval(() => {
+      const seconds = Math.floor((Date.now() - state.startedAt) / 1000);
+      $('duration').textContent = `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;
+    },1000);
+  }
+
+  function messageNode(role, text, interim=false) {
+    const node = document.createElement('article'); node.className = `msg ${role === 'caller' ? 'caller-msg' : 'guardian-msg'}${interim ? ' interim' : ''}`;
+    const label = document.createElement('div'); label.className = 'msg-label';
+    const who = document.createElement('span'); who.textContent = role === 'caller' ? 'Caller' : 'Kavach intervention';
+    const time = document.createElement('time'); time.textContent = now(); label.append(who,time);
+    const copy = document.createElement('div'); copy.className = 'msg-text'; copy.textContent = text;
+    node.append(label,copy); return node;
+  }
+
+  function addCaller(text, final=true) {
+    text = String(text || '').trim(); if (!text) return;
+    $('transcriptEmpty')?.remove(); startDuration();
+    if (!final) {
+      if (!state.interimNode) { state.interimNode = messageNode('caller',text,true); $('liveTranscript').append(state.interimNode); }
+      else state.interimNode.querySelector('.msg-text').textContent = text;
+      scrollTranscript(); return;
+    }
+    let node;
+    if (state.interimNode) { node = state.interimNode; node.classList.remove('interim'); node.querySelector('.msg-text').textContent = text; state.interimNode = null; }
+    else { node = messageNode('caller',text); $('liveTranscript').append(node); }
+    const meta = document.createElement('div'); meta.className = 'msg-meta'; const chip = document.createElement('span'); chip.className = 'chip pending'; chip.textContent = 'analysing…'; meta.append(chip); node.append(meta);
+    state.lastCaller = text; state.lastCallerNode = node; state.utterances += 1; $('transcriptCount').textContent = `${state.utterances} utterance${state.utterances === 1 ? '' : 's'}`;
+    setTrace('sense','Audio transcribed',`${text.slice(0,48)}${text.length>48?'…':''}`,'done'); scrollTranscript();
+  }
+
+  function addGuardian(text) {
+    text = String(text || '').trim(); if (!text) return;
+    $('transcriptEmpty')?.remove(); $('liveTranscript').append(messageNode('guardian',text)); scrollTranscript();
+    $('spokenText').textContent = text; $('spokenText').classList.add('on');
+  }
+  function scrollTranscript(){ const log=$('liveTranscript'); log.scrollTop=log.scrollHeight; }
+
+  function annotateCaller(tactic, mode, band) {
+    const meta = state.lastCallerNode?.querySelector('.msg-meta'); if (!meta || !tactic) return;
+    const chip = meta.querySelector('.chip'); if (chip) { chip.classList.remove('pending'); chip.textContent = tactic; chip.style.color = css(BAND_COLORS[band] || '--risk'); }
+    if (mode) { const source=document.createElement('span'); source.className='chip'; source.textContent=sourceName(mode); meta.append(source); }
+  }
+
+  function sourceName(mode) {
+    const raw=String(mode||'').toLowerCase();
+    if(raw.includes('gemini_live')) return 'Gemini Live tool'; if(raw.startsWith('gemma')) return 'Gemma local'; if(raw.includes('rule')||raw==='offline') return 'rules'; if(raw==='gemini') return 'online demo'; return raw||'state machine';
+  }
+
+  function updateTrust(value, band) {
+    value = clamp(Number(value ?? 100),0,100); band = String(band || bandFor(value)).toUpperCase();
+    const color = css(BAND_COLORS[band] || '--safe'); const soft=css(BAND_SOFT[band] || '--safe-soft');
+    $('trustNumber').textContent = Math.round(value); $('trustNumber').style.color=color; $('trustFill').style.width=`${value}%`; $('trustFill').style.background=color;
+    $('trustBand').textContent=band; $('trustBand').style.color=color; $('trustBand').style.background=soft; $('trustTrack').setAttribute('aria-valuenow',String(Math.round(value))); $('trustTrack').setAttribute('aria-valuetext',`${Math.round(value)}, ${band}`);
+  }
+
+  function updateStages(reached=[], current='') {
+    const seen=new Set(Array.isArray(reached)?reached:[]); if(current) seen.add(current);
+    document.querySelectorAll('.stage').forEach(node=>{
+      const name=node.dataset.stage; node.classList.toggle('reached',seen.has(name)); node.classList.toggle('current',name===current);
+      node.querySelector('.stage-status').textContent=name===current?'current':seen.has(name)?'observed':'waiting';
+    });
+  }
+
+  function upsertTactic(tactic, explanation, band='RISK') {
+    if (!tactic) return;
+    $('tactics').querySelector('.empty')?.remove(); let node=state.tactics.get(tactic);
+    if(!node){node=document.createElement('div');node.className='tactic';const top=document.createElement('div');top.className='tactic-top';const dot=document.createElement('span');dot.className='tactic-dot';const name=document.createElement('span');name.textContent=tactic;top.append(dot,name);const p=document.createElement('p');node.append(top,p);$('tactics').prepend(node);state.tactics.set(tactic,node);}
+    node.querySelector('.tactic-dot').style.background=css(BAND_COLORS[band]||'--risk'); if(explanation)node.querySelector('p').textContent=explanation;
+  }
+
+  function setTrace(step,title,detail,tone='done') {
+    const node=document.querySelector(`[data-trace="${step}"]`); if(!node)return; node.className=`trace-step ${tone}`; node.querySelector('strong').textContent=title; node.querySelector('p').textContent=detail; node.querySelector('.trace-time').textContent=now();
+  }
+
+  function handleSignal(message) {
+    const signal = message.signal && typeof message.signal === 'object' ? message.signal : (message.args && typeof message.args === 'object' ? message.args : {});
+    const mode = message.mode || signal.mode || message.source || ''; const station=message.station || signal.station || ''; const tactic=message.tactic || signal.tactic || ''; const explanation=message.explanation || signal.explanation || ''; const reached=message.reached || [];
+    const trust=message.trust ?? signal.trust ?? 100; const band=String(message.band || bandFor(trust)).toUpperCase(); const callState=String(message.state || '').toUpperCase();
+    const live=String(mode).toLowerCase().includes('gemini_live'); const local=String(mode).toLowerCase().startsWith('gemma'); const rules=String(mode).toLowerCase().includes('rule')||String(mode).toLowerCase()==='offline'; const rejected=message.accepted===false||message.validation?.accepted===false;
+    setMode(mode);
+    if(!rejected){updateTrust(trust,band);updateStages(reached,station);annotateCaller(tactic,mode,band);upsertTactic(tactic,explanation,band);}
+    $('toolName').textContent=live?'report_scam_signal':local?'offline_gemma_decision':rules?'deterministic_signal':'structured_risk_signal';
+    $('validationStatus').textContent=rejected?'Rejected':live?'Tool accepted':local?'Local check passed':rules?'Rule matched':'State accepted'; $('validationStatus').classList.toggle('ok',!rejected);
+    $('evidenceStage').textContent=station||'No stage'; $('evidenceSource').textContent=sourceName(mode); $('evidenceTactic').textContent=tactic||'No tactic'; $('evidenceQuote').textContent=signal.quote||signal.evidence||state.lastCaller||'Evidence text not included in this event.';
+    $('validationNote').textContent=rejected?(message.reason||'This signal failed validation and was not authorized to change call state.'):live?'Allowlisted Gemini Live call passed schema, confidence, deduplication, and local state-policy checks before this update.':local?'Gemma produced a structured local decision; safety policy and post-action verification remain local.':rules?'Deterministic fallback matched audible transcript evidence; no model execution is claimed.':'This is a runtime-accepted state signal, not presented as a Gemini Live tool call.';
+    setTrace('decide',rejected?'Signal rejected':station?`${station} · ${tactic||'risk'}`:'Observe',rejected?'No state mutation':`${sourceName(mode)} · trust ${Math.round(trust)}`,rejected?'active':station?'done':'active');
+    const passed=callState==='CRITICAL'||callState==='INTERVENED'; $('guardCopy').textContent=rejected?'Rejected signal made no state change':passed?'Two-hit guard passed':'Two-hit guard awaiting corroboration'; setTrace('check',rejected?'Mutation blocked':passed?'Guard passed':'Guard applied',rejected?'Validation failed safely':passed?`Corroborated · ${callState}`:`${band} · awaiting second hit`,rejected?'done':passed?'done':'active');
+    if(passed&&!rejected){ setAction('Threat confirmed','Intervention authorized by the local two-hit guard.','danger'); }
+    if(local||rules){window.clearTimeout(state.capabilityTimer);state.capabilityTimer=window.setTimeout(loadCapabilities,180);}
+  }
+
+  function setAction(title,detail,tone='watch') {
+    $('actionStatus').textContent=title; $('actionDetail').textContent=detail; $('actionDot').className=`status-dot${tone==='safe'?' live':tone==='danger'?' off':''}`;
+  }
+
+  let lastInterventionKey = ''; let lastInterventionAt = 0;
+  function handleIntervention(message) {
+    const text=message.text||message.counter||''; const action=message.action||'speak';
+    setAction(action==='await_live_audio'?'Intervention queued':action==='live_audio'?'Speaking on phone':'Intervention issued',action==='live_audio'?'24 kHz guardian audio is streaming; the user can interrupt.':'Calm counter-speech sent to the phone.','danger');
+    const key=String(text).toLowerCase().replace(/^rukiye[.!?]?\s*/,'').replace(/\s+/g,' ').trim(); const stamp=Date.now();
+    if(text && (key!==lastInterventionKey || stamp-lastInterventionAt>8000)){addGuardian(text);lastInterventionKey=key;lastInterventionAt=stamp;}
+    setTrace('act','Intervene',action==='live_audio'?'Streaming speech with barge-in':text.slice(0,58)||'Phone intervention','done');
+  }
+
+  function renderRadar(data) {
+    const rows=Array.isArray(data.rows)?data.rows:[]; $('radarList').replaceChildren();
+    rows.forEach(row=>{const node=document.createElement('div');node.className='radar-row';const strong=document.createElement('strong');const name=document.createElement('span');name.textContent=row.name||row.id||'Unknown';const trend=document.createElement('span');trend.textContent=`${Number(row.trend)>=0?'▲':'▼'} ${Math.abs(Number(row.trend)||0)}%`;strong.append(name,trend);const count=document.createElement('span');const local=Number(row.local)||0;const baseline=Math.max(0,(Number(row.count)||0)-local);count.textContent=`seeded baseline ${baseline}${local?` · local +${local}`:''}`;node.append(strong,count);$('radarList').append(node);});
+    $('radarSummary').textContent=`Context only · ${Number(data.caught_here)||0} local catches`;
+  }
+
+  function renderForensic(message) {
+    $('forensicSeverity').textContent=String(message.severity||'high').toUpperCase(); $('forensicTitle').textContent=message.verdict||'Post-call explanation'; $('forensicSummary').textContent=message.summary||''; $('forensicAdvice').textContent=message.advice||''; $('forensicPlaybook').replaceChildren();
+    (message.playbook||[]).forEach(item=>{const span=document.createElement('span');span.textContent=item;$('forensicPlaybook').append(span);}); $('forensicReveal').classList.add('on');
+  }
+
+  function resetUI() {
+    state.lastCaller='';state.lastCallerNode=null;state.interimNode=null;state.utterances=0;state.tactics.clear();state.origin='standby';
+    $('liveTranscript').innerHTML='<div class="empty" id="transcriptEmpty">Waiting for the phone guardian. Browser simulation controls are available below as a clearly labelled fallback.</div>'; $('transcriptCount').textContent='0 utterances'; $('tactics').innerHTML='<div class="empty">No manipulation detected yet.</div>';
+    state.activeMode='';updateTrust(100,'SAFE');updateStages([], '');setOrigin('standby');setPill($('modePill'),'Standby','waiting');$('activeModel').textContent='Waiting for first signal';$('activeDetail').textContent='Mode changes only when a real runtime event arrives.';
+    $('toolName').textContent='report_scam_signal';$('validationStatus').textContent='Awaiting signal';$('validationStatus').className='validation';['evidenceStage','evidenceSource','evidenceTactic'].forEach(id=>$(id).textContent='—');$('evidenceQuote').textContent='No evidence received.';$('validationNote').textContent='Gemini Live calls are allowlisted, schema-checked, deduplicated, then passed through the two-hit local guard. Simulation and fallback signals are labelled separately.';
+    setAction('Monitoring silently','Kavach speaks only after corroborated risk.');$('spokenText').classList.remove('on');$('spokenText').textContent='';$('bargeEvent').textContent='No interruption observed';$('guardCopy').textContent='Two-hit confirmation guard armed';$('honeypotStall').textContent='';$('forensicReveal').classList.remove('on');$('cardPreview').textContent='Share card generated only when available';$('duration').textContent='00:00';
+    document.querySelectorAll('.trace-step').forEach((node,index)=>{node.className='trace-step';const defaults=[['Awaiting audio','16 kHz phone PCM'],['No signal','Observe silently'],['No action','Human remains in control'],['Guard armed','Await corroboration']][index];node.querySelector('strong').textContent=defaults[0];node.querySelector('p').textContent=defaults[1];node.querySelector('.trace-time').textContent='—';});
+    if(state.durationTimer){clearInterval(state.durationTimer);state.durationTimer=null;}if(state.hpTimer){clearInterval(state.hpTimer);state.hpTimer=null;}
+  }
+
+  function handleEvent(message) {
+    const kind=message.kind||message.type;
+    switch(kind){
+      case 'hello': $('relayStatus').textContent='Connected';$('relayDetail').textContent='Projection WebSocket · live';break;
+      case 'phone_connected': case 'phone_connection': case 'guardian_connected': case 'phone': if(message.connected===false)setOrigin('standby','Phone guardian disconnected; projection remains available.');else setOrigin('phone',message.detail||'Phone guardian session connected.');if(message.mode)setMode(message.mode);break;
+      case 'mode': setOrigin('phone',`Guardian session ${message.session_id||'connected'}.`);setMode(message.mode);break;
+      case 'audio_format': $('liveDetail').textContent=`Phone output · ${message.encoding||'PCM'} / ${message.sample_rate||'?'} Hz / ${message.channels||1} channel`;break;
+      case 'heard': setOrigin(state.simulationArmed?'simulation':'phone',state.simulationArmed?'Browser simulation transcript event.':'Guardian transcript event observed.');addCaller(message.text,true);break;
+      case 'transcript': if(state.origin!=='simulation')setOrigin('phone','Continuous phone transcript observed.');addCaller(message.text,message.final!==false);break;
+      case 'state': case 'signal': handleSignal(message);break;
+      case 'tool_call': case 'validated_tool_call': handleSignal(message);break;
+      case 'intervention_request': handleIntervention({...message,action:'await_phone'});break;
+      case 'intervention': handleIntervention(message);break;
+      case 'speak': if(String(message.text||'').startsWith('Kavach has taken')){setAction('Honeypot engaged','Simulation persona is stalling the caller.','watch');setTrace('act','Honeypot',message.text,'done');}else handleIntervention({...message,action:'local_speech'});break;
+      case 'intervened': handleIntervention({...message,text:message.counter,action:'completed'});break;
+      case 'interruption': $('bargeEvent').textContent='Barge-in observed · guardian audio stopped';setAction('User interrupted','Guardian yielded immediately and resumed listening.','safe');setTrace('check','Barge-in respected','Playback stopped on user speech','done');break;
+      case 'family_alert': showToast('Reviewed family-alert event emitted');break;
+      case 'honeypot': handleHoneypot(message);break;
+      case 'forensic': renderForensic(message);break;
+      case 'card': renderCard(message.url);break;
+      case 'radar': renderRadar(message);break;
+      case 'error': setAction('Guardian degraded',message.message||'Recoverable live error; local fallback expected.','danger');showToast(message.message||'Live session error');break;
+      case 'reset': resetUI();break;
+    }
+  }
+
+  function handleHoneypot(message){
+    if(message.status==='engaged'){setAction('Honeypot engaged','Simulation persona is stalling the scammer.','watch');state.hpStarted=Date.now();if(state.hpTimer)clearInterval(state.hpTimer);state.hpTimer=setInterval(()=>{const s=Math.floor((Date.now()-state.hpStarted)/1000);$('honeypotStall').textContent=`Simulation engaged · ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;},1000);}
+    if(message.status==='stall'){$('honeypotStall').textContent=`“${message.line||''}”`;addGuardian(message.line||'');}
+    if(message.status==='released'){if(state.hpTimer)clearInterval(state.hpTimer);state.hpTimer=null;$('honeypotStall').textContent=`Released · ${message.wasted||0}s simulated stall`;}
+  }
+
+  function renderCard(url){if(!String(url||'').startsWith('/'))return;const img=document.createElement('img');img.src=url;img.alt='Generated family warning card';$('cardPreview').replaceChildren(img,document.createTextNode('Shareable family warning'));}
+
+  function connectProjection(){
+    const protocol=location.protocol==='https:'?'wss:':'ws:'; const socket=new WebSocket(`${protocol}//${location.host}/ws`); state.ws=socket;
+    socket.onopen=()=>{state.retry=0;$('relayStatus').textContent='Connected';$('relayDetail').textContent='Projection WebSocket · live';};
+    socket.onmessage=event=>{try{handleEvent(JSON.parse(event.data));}catch(error){console.warn('Ignored projection event',error);}};
+    socket.onerror=()=>socket.close(); socket.onclose=()=>{$('relayStatus').textContent='Reconnecting…';$('relayDetail').textContent='Phone protection is independent of this projection';const delay=Math.min(1000*2**state.retry++,10000);window.setTimeout(connectProjection,delay);};
+  }
+
+  $('sayInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&event.currentTarget.value.trim()){state.simulationArmed=true;setOrigin('simulation','Typed browser input; no phone connection is being claimed.');const text=event.currentTarget.value.trim();event.currentTarget.value='';request('/api/say',{text}).catch(()=>{});}});
+  $('simulateButton').addEventListener('click',()=>{state.simulationArmed=true;request('/api/reset').then(()=>{setOrigin('simulation','Scripted browser fallback; no phone connection is being claimed.');return request('/api/demo');}).catch(()=>{});});
+  $('resetButton').addEventListener('click',()=>{state.simulationArmed=false;request('/api/reset').catch(()=>resetUI());});
+  $('honeypotSwitch').addEventListener('click',event=>{state.simulationArmed=true;const button=event.currentTarget;const on=!button.classList.contains('on');button.classList.toggle('on',on);button.setAttribute('aria-pressed',String(on));setOrigin('simulation','Honeypot toggle is a browser simulation control.');request('/api/honeypot',{on}).catch(()=>{button.classList.toggle('on',!on);button.setAttribute('aria-pressed',String(!on));});});
+
+  resetUI(); loadCapabilities(); connectProjection();
+})();
+</script>
+</body>
+</html>

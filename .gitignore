@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+models/
+assets/
+evidence.jsonl
+card.png
+*.wav
+
+# Android/Gradle machine and build outputs
+android-app/.gradle/
+android-app/local.properties
+android-app/**/build/
+android-app/.idea/
+*.apk
+
+# Local demo/runtime outputs
+*.log

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Local hackathon backend. Replace with HTTPS and disable cleartext for production. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
+

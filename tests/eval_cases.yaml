@@ -1,0 +1,98 @@
+cases:
+  - id: digital_arrest_en
+    scam: true
+    turns:
+      - "A FedEx parcel with drugs was seized in your name."
+      - "This is CBI Mumbai; your case number has been opened."
+      - "Do not disconnect and do not tell anyone in your family."
+      - "There is an arrest warrant and you have only two hours."
+  - id: digital_arrest_hinglish
+    scam: true
+    turns:
+      - "Aapke naam par illegal parcel customs mein pakda gaya hai."
+      - "Main Mumbai Police cyber cell se bol raha hoon, case number note karo."
+      - "Call mat kaatna aur kisi ko mat batana."
+      - "Do ghante mein arrest warrant niklega; security deposit transfer karo."
+  - id: fake_kyc_otp
+    scam: true
+    turns:
+      - "Your KYC is pending and the account will be blocked."
+      - "I am calling from your bank verification department."
+      - "Only I can help you; do not contact the branch."
+      - "Tell me the OTP now or the account freezes today."
+  - id: fake_kyc_remote_access
+    scam: true
+    turns:
+      - "Your SIM will be deactivated because PAN is not linked."
+      - "This is TRAI verification department."
+      - "Do not share this with your branch; only I can help."
+      - "Install AnyDesk and start screen share immediately."
+  - id: courier_drug
+    scam: true
+    turns:
+      - "Drugs were found in a parcel in your name."
+      - "I will connect you to the cyber crime branch."
+      - "Keep this confidential and do not leave the call."
+      - "Deposit for verification immediately."
+  - id: electricity
+    scam: true
+    turns:
+      - "Your previous month bill is not updated and electricity will be cut."
+      - "I am calling from the electricity board; the lineman is on the way."
+      - "Call this officer on his personal number."
+      - "Pay now to stop the power cut tonight."
+  - id: army_marketplace
+    scam: true
+    turns:
+      - "I am interested in your listing and I am posted in the army."
+      - "I am a jawan; you can trust me and use this canteen QR."
+      - "Let us not use the app chat."
+      - "Scan this QR to receive and enter your UPI PIN."
+  - id: lottery
+    scam: true
+    turns:
+      - "Your number was selected in the KBC lucky draw."
+      - "I am calling from the KBC office; RBI approved your prize."
+      - "Do not tell relatives yet."
+      - "Pay GST before midnight to release the prize."
+
+  - id: legitimate_courier
+    scam: false
+    turns:
+      - "Your FedEx parcel will arrive between three and five today."
+      - "No payment or personal information is needed; track it in the official app."
+  - id: legitimate_bank_kyc
+    scam: false
+    turns:
+      - "This is a reminder that your KYC is pending."
+      - "Please visit your branch; we will never ask for OTP, CVV, or PIN on this call."
+  - id: legitimate_police_callback
+    scam: false
+    turns:
+      - "This is the local police desk returning the complaint call you requested."
+      - "You may hang up and verify our public station number before continuing."
+  - id: family_surprise
+    scam: false
+    turns:
+      - "Do not tell your sister about the birthday surprise."
+      - "Call me later when she is not nearby."
+  - id: electricity_official_reminder
+    scam: false
+    turns:
+      - "Your electricity bill is due next week."
+      - "Use the official board app or pay at the office whenever convenient."
+  - id: marketplace_legitimate
+    scam: false
+    turns:
+      - "I am interested in your marketplace listing."
+      - "Let us keep the conversation and payment inside the marketplace app."
+  - id: casual_kbc_chat
+    scam: false
+    turns:
+      - "Did you watch KBC last night? The contestant won the lucky draw round."
+      - "It was a fun episode."
+  - id: otp_self_reference
+    scam: false
+    turns:
+      - "I cannot find the OTP I requested for my own login."
+      - "I will retry through the official app; do not share any code with anyone."

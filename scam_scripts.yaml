@@ -1,0 +1,105 @@
+# Kavach scam fingerprints + manipulation tactics.
+# Each scam is an ACT STRUCTURE (stations), and each station carries a named
+# psychological TACTIC that Kavach surfaces live. Data curation = allowed to prep.
+# Sources: I4C / RBI / cyber-cell public advisories.
+
+meta:
+  stations: [hook, authority, isolation, urgency, extraction]
+  intervene_at: isolation      # earliest safe interrupt station
+  confirm_stations: 2
+  # Strong, recent counter-evidence that resets the cheap sensor. These phrases are
+  # deliberately specific so a scammer merely saying "official" cannot bypass it.
+  benign_overrides:
+    - "no payment or personal information is needed"
+    - "we will never ask for otp"
+    - "never ask for otp, cvv, or pin"
+    - "do not share any code with anyone"
+    - "visit your branch"
+    - "hang up and verify our public"
+    - "use the official board app"
+    - "retry through the official app"
+    - "keep the conversation and payment inside the marketplace app"
+
+# station -> default tactic label shown in the UI
+tactics:
+  hook:       "Pretext / Bait"
+  authority:  "Authority Impersonation"
+  isolation:  "Isolation & Secrecy Pressure"
+  urgency:    "Manufactured Urgency / Fear"
+  extraction: "Payment / Credential Coercion"
+
+# keyword -> stronger tactic label (overrides the station default when present)
+tactic_overrides:
+  "otp":            "Credential Theft (OTP)"
+  "cvv":            "Credential Theft (Card)"
+  "upi pin":        "Payment-Reversal Trick"
+  "scan":           "Payment-Reversal Trick"
+  "anydesk":        "Remote-Access Hijack"
+  "teamviewer":     "Remote-Access Hijack"
+  "screen share":   "Remote-Access Hijack"
+  "arrest":         "Fear Induction (Arrest)"
+  "warrant":        "Fear Induction (Arrest)"
+  "do not tell":    "Isolation & Secrecy Pressure"
+  "don't tell":     "Isolation & Secrecy Pressure"
+  "do not disconnect": "Captivity Pressure"
+
+scripts:
+  - id: digital_arrest
+    name: "Digital Arrest"
+    markers:
+      hook:      ["parcel", "fedex", "customs", "your aadhaar was used", "illegal item", "aapke naam par illegal parcel"]
+      authority: ["cbi", "mumbai police", "mumbai police cyber cell", "narcotics", "call is being recorded", "case number"]
+      isolation: ["do not disconnect", "don't tell", "stay on video", "under surveillance", "call mat kaatna", "kisi ko mat batana"]
+      urgency:   ["arrest warrant", "within 2 hours", "name will be cleared", "do ghante"]
+      extraction: ["transfer to verify", "security deposit", "security deposit transfer", "rtgs to this account"]
+    counter: "Police never arrest over a video call or ask for money to clear your name. Hang up."
+
+  - id: fake_kyc
+    name: "KYC / Account Freeze"
+    markers:
+      hook:      ["account will be blocked", "kyc pending", "sim will be deactivated", "pan not linked"]
+      authority: ["from your bank", "from trai", "verification department"]
+      isolation: ["do not share with branch", "do not share this with your branch", "only i can help you"]
+      urgency:   ["within 24 hours", "last date is today", "click the link"]
+      extraction: ["otp", "cvv", "anydesk", "teamviewer", "screen share"]
+    counter: "No bank or TRAI asks for OTP, CVV, or remote-access apps. Never install AnyDesk on a call."
+
+  - id: courier_drug
+    name: "Courier / Drug Parcel"
+    markers:
+      hook:      ["parcel in your name", "drugs found", "passport and clothes seized"]
+      authority: ["cyber crime branch", "customs officer", "connect you to police"]
+      isolation: ["keep this confidential", "do not leave the call"]
+      urgency:   ["fir being filed", "verify identity immediately"]
+      extraction: ["deposit for verification", "share bank details"]
+    counter: "Couriers don't connect you to police. This is a script. Disconnect and call 1930."
+
+  - id: electricity_bill
+    name: "Electricity Disconnection"
+    markers:
+      hook:      ["electricity will be cut", "bill not updated", "previous month pending"]
+      authority: ["from the electricity board", "lineman is on the way"]
+      isolation: ["call this officer on his personal number"]
+      urgency:   ["power cut tonight", "pay now to stop it"]
+      extraction: ["download this app", "small payment to update meter"]
+    counter: "Boards don't disconnect via one SMS and a personal number. Check the official app only."
+
+  - id: army_olx
+    name: "Army Buyer (Marketplace)"
+    markers:
+      hook:      ["interested in your listing", "posted in the army", "being transferred"]
+      authority: ["i am a jawan", "canteen qr", "you can trust me"]
+      isolation: ["let's not use the app chat", "let us not use the app chat"]
+      urgency:   ["shipping out, need to pay now"]
+      extraction: ["scan this qr to receive", "enter your upi pin"]
+    counter: "You never enter a UPI PIN to RECEIVE money. Scanning to receive is always a scam."
+
+  - id: lottery_prize
+    name: "Lottery / KBC Prize"
+    markers:
+      hook:      ["you won", "kbc lucky draw", "your number was selected"]
+      authority: ["from the kbc office", "rbi approved your prize"]
+      isolation: ["don't tell relatives", "do not tell relatives"]
+      urgency:   ["claim before midnight", "before midnight", "or it lapses"]
+      extraction: ["processing fee", "pay gst to release", "pay gst"]
+    counter: "You cannot win a lottery you never entered. Real prizes never need an upfront fee."
